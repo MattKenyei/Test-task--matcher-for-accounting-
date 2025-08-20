@@ -1,5 +1,7 @@
 import { Payment, Invoice } from "../types";
 
+// remade HELICOPTER BY MATTAKYSHI KENYEI
+
 const PAYMENTS_MOCK: Payment[] = Array.from({ length: 45 }).map((_, i) => ({
   id: i + 1,
   number: `P-${1000 + i}`,
@@ -20,7 +22,7 @@ const INVOICES_MOCK: Invoice[] = Array.from({ length: 60 }).map((_, i) => ({
   number: `I-${2000 + i}`,
   type: i % 2 === 0 ? "training" : "fee",
   studentFullname: `Student ${i % 15}`,
-  qualification: ("Q" + ((i % 9) + 1)).slice(0, 10),
+  qualification: `Q${(i % 9) + 1}`.slice(0, 10),
   amount: parseFloat((50 + (i % 6) * 75 + i * 2.5).toFixed(2)),
   customer: `Customer ${i % 12}`,
   customerInn: `INN${300000 + i}`,
@@ -37,7 +39,6 @@ export async function fetchPayments({ page = 1, perPage = 20 } = {}) {
   const start = (page - 1) * perPage;
   const items = PAYMENTS_MOCK.slice(start, start + perPage);
   return pretendNetwork({ items, total: PAYMENTS_MOCK.length, page, perPage });
-
   // for prod use axios (REMOVE COMMENT!!!)
   // const res = await axios.get('/api/payments', { params: { page, perPage }})
   // return res.data
@@ -47,10 +48,8 @@ export async function fetchInvoices({ page = 1, perPage = 20 } = {}) {
   const start = (page - 1) * perPage;
   const items = INVOICES_MOCK.slice(start, start + perPage);
   return pretendNetwork({ items, total: INVOICES_MOCK.length, page, perPage });
-
   // for prod use axios (REMOVE COMMENT!!!)
-  // const res = await axios.get('/api/invoices', { params: { page, perPage }})
-  // return res.data
+  // axios.get('/api/invoices', { params: { page, perPage }})
 }
 
 export async function createMatch({
@@ -62,17 +61,15 @@ export async function createMatch({
   invoiceId: number;
   note?: string;
 }) {
-  // for prod use axios (REMOVE COMMENT!!!) 
-  // const res = await axios.post('/api/matches', { paymentId, invoiceId, note })
-  // return res.data
   return pretendNetwork(
     { id: Math.floor(Math.random() * 10000), paymentId, invoiceId, note },
     400
   );
+  // for prod use axios (REMOVE COMMENT!!!)
+  // axios.post('/api/matches', { paymentId, invoiceId, note })
 }
 
-// helicopter - helicopter, hehe
-// ONLY FOR MOCK btw
+// helicopter-helicopter, he-he
 export async function patchPaymentComment(
   paymentId: number,
   accountantComment?: string

@@ -35,7 +35,7 @@ export default function LinkModal({
           <div className="border rounded p-3">
             <h4 className="font-semibold mb-2">Платёж</h4>
             {selectedPayment ? (
-              <div className="text-sm">
+              <div className="text-sm space-y-1">
                 <div>
                   <strong>№</strong> {selectedPayment.number}
                 </div>
@@ -44,14 +44,34 @@ export default function LinkModal({
                   {new Date(selectedPayment.createdAt).toLocaleDateString()}
                 </div>
                 <div>
+                  <strong>Тип</strong> {selectedPayment.type}
+                </div>
+                <div>
                   <strong>Сумма</strong> {selectedPayment.amount.toFixed(2)}
                 </div>
                 <div>
-                  <strong>Заказчик</strong> {selectedPayment.customer}
+                  <strong>Заказчик</strong> {selectedPayment.customer}{" "}
+                  {selectedPayment.customerInn
+                    ? `(${selectedPayment.customerInn})`
+                    : ""}
                 </div>
-                <div className="mt-2">
-                  <strong>Комментарий</strong>{" "}
+                <div>
+                  <strong>Исполнитель</strong> {selectedPayment.contractor}{" "}
+                  {selectedPayment.contractorInn
+                    ? `(${selectedPayment.contractorInn})`
+                    : ""}
+                </div>
+                <div>
+                  <strong>ФИО экзаменуемого</strong>{" "}
+                  {selectedPayment.studentFullname}
+                </div>
+                <div>
+                  <strong>Комментарий платежа</strong>{" "}
                   {selectedPayment.paymentComment ?? "—"}
+                </div>
+                <div>
+                  <strong>Комментарий бухгалтера</strong>{" "}
+                  {selectedPayment.accountantComment ?? "—"}
                 </div>
               </div>
             ) : (
@@ -62,7 +82,7 @@ export default function LinkModal({
           <div className="border rounded p-3">
             <h4 className="font-semibold mb-2">Счёт</h4>
             {selectedInvoice ? (
-              <div className="text-sm">
+              <div className="text-sm space-y-1">
                 <div>
                   <strong>№</strong> {selectedInvoice.number}
                 </div>
@@ -72,8 +92,28 @@ export default function LinkModal({
                 <div>
                   <strong>Сумма</strong> {selectedInvoice.amount.toFixed(2)}
                 </div>
-                <div className="mt-2">
-                  <strong>Назначение</strong> {selectedInvoice.purpose ?? "—"}
+                <div>
+                  <strong>ФИО экзаменуемого</strong>{" "}
+                  {selectedInvoice.studentFullname}
+                </div>
+                <div>
+                  <strong>Квалификация</strong> {selectedInvoice.qualification}
+                </div>
+                <div>
+                  <strong>Заказчик</strong> {selectedInvoice.customer}{" "}
+                  {selectedInvoice.customerInn
+                    ? `(${selectedInvoice.customerInn})`
+                    : ""}
+                </div>
+                <div>
+                  <strong>Исполнитель</strong> {selectedInvoice.contractor}{" "}
+                  {selectedInvoice.contractorInn
+                    ? `(${selectedInvoice.contractorInn})`
+                    : ""}
+                </div>
+                <div>
+                  <strong>Назначение платежа</strong>{" "}
+                  {selectedInvoice.purpose ?? "—"}
                 </div>
               </div>
             ) : (

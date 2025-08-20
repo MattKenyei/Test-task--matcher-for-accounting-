@@ -48,6 +48,8 @@ export default function MatcherPage() {
     setLoading(true);
     const data = await fetchInvoices({ page, perPage: 20 });
     setInvoicesData(data);
+    const last = Math.max(1, Math.ceil(data.total / data.perPage));
+    if (page > last) setPageI(last);
     setLoading(false);
   }
 
@@ -58,10 +60,7 @@ export default function MatcherPage() {
       invoiceId: selectedInvoice.id,
       note,
     });
-    // Optionally update local state to reflect linked status (mock)
-    // In real app, fetch from server again or update cached queries
     setModalOpen(false);
-    // quick visual feedback: set accountant comment to note
     await patchPaymentComment(selectedPayment.id, note);
     loadPayments(pageP);
   }
@@ -105,15 +104,17 @@ export default function MatcherPage() {
                   <th className="p-2">Дата</th>
                   <th className="p-2">Тип</th>
                   <th className="p-2">Сумма</th>
-                  <th className="p-2">Заказчик</th>
+                  <th className="p-2">Заказчик (ИНН)</th>
+                  <th className="p-2">Исполнитель (ИНН)</th>
                   <th className="p-2">ФИО</th>
-                  <th className="p-2">Комментарий бух.</th>
+                  <th className="p-2">Коммент. платежа</th>
+                  <th className="p-2">Коммент. бух.</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && (
                   <tr>
-                    <td colSpan={7} className="p-4">
+                    <td colSpan={9} className="p-4">
                       Загрузка...
                     </td>
                   </tr>
@@ -135,8 +136,17 @@ export default function MatcherPage() {
                       </td>
                       <td className="p-2">{p.type}</td>
                       <td className="p-2">{p.amount.toFixed(2)}</td>
-                      <td className="p-2">{p.customer}</td>
+                      <td className="p-2">
+                        {p.customer} {p.customerInn ? `(${p.customerInn})` : ""}
+                      </td>
+                      <td className="p-2">
+                        {p.contractor}{" "}
+                        {p.contractorInn ? `(${p.contractorInn})` : ""}
+                      </td>
                       <td className="p-2">{p.studentFullname}</td>
+                      <td className="p-2 text-sm break-words max-w-[200px]">
+                        {p.paymentComment ?? "—"}
+                      </td>
                       <td className="p-2">
                         <InlineComment
                           payment={p}
@@ -151,7 +161,7 @@ export default function MatcherPage() {
 
           <div className="mt-3 flex items-center justify-between">
             <div className="text-sm text-gray-600">
-              Страница {paymentsData?.page ?? pageP}
+              Страница {paymentsData?.page ?? pageP} из {payLastPage}
             </div>
             <div className="flex gap-2">
               <button
@@ -162,7 +172,7 @@ export default function MatcherPage() {
                 Prev
               </button>
               <button
-                onClick={() => setPageP((s) => s + 1)}
+                onClick={() => setPageP((s) => Math.min(payLastPage, s + 1))}
                 className="px-3 py-1 border rounded"
                 disabled={pageP >= payLastPage}
               >
@@ -190,12 +200,15 @@ export default function MatcherPage() {
                   <th className="p-2">ФИО</th>
                   <th className="p-2">Кв.</th>
                   <th className="p-2">Сумма</th>
+                  <th className="p-2">Заказчик (ИНН)</th>
+                  <th className="p-2">Исполнитель (ИНН)</th>
+                  <th className="p-2">Назначение</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && (
                   <tr>
-                    <td colSpan={5} className="p-4">
+                    <td colSpan={8} className="p-4">
                       Загрузка...
                     </td>
                   </tr>
@@ -214,6 +227,17 @@ export default function MatcherPage() {
                       <td className="p-2">{inv.studentFullname}</td>
                       <td className="p-2">{inv.qualification}</td>
                       <td className="p-2">{inv.amount.toFixed(2)}</td>
+                      <td className="p-2">
+                        {inv.customer}{" "}
+                        {inv.customerInn ? `(${inv.customerInn})` : ""}
+                      </td>
+                      <td className="p-2">
+                        {inv.contractor}{" "}
+                        {inv.contractorInn ? `(${inv.contractorInn})` : ""}
+                      </td>
+                      <td className="p-2 text-sm break-words max-w-[200px]">
+                        {inv.purpose ?? "—"}
+                      </td>
                     </tr>
                   ))}
               </tbody>
@@ -222,7 +246,7 @@ export default function MatcherPage() {
 
           <div className="mt-3 flex items-center justify-between">
             <div className="text-sm text-gray-600">
-              Страница {invoicesData?.page ?? pageI}
+              Страница {invoicesData?.page ?? pageI} из {invLastPage}
             </div>
             <div className="flex gap-2">
               <button
@@ -233,7 +257,7 @@ export default function MatcherPage() {
                 Prev
               </button>
               <button
-                onClick={() => setPageI((s) => s + 1)}
+                onClick={() => setPageI((s) => Math.min(invLastPage, s + 1))}
                 className="px-3 py-1 border rounded"
                 disabled={pageI >= invLastPage}
               >
